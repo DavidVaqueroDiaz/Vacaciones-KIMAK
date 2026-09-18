@@ -111,7 +111,7 @@ button{font-family:inherit;}
   padding:0 10px;
   min-width:140px;
   position:sticky;left:0;
-  background:var(--surface);
+  background:var(--persona-col);
   font-weight:600;
   white-space:nowrap;
 }

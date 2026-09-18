@@ -33,6 +33,7 @@ html[data-theme="light"]{
   --finde:#e7eaef;   --festivo:#eedcc0;   --celda:#fff;
   --finde-borde:rgba(184,137,91,.45);        /* marco fino dorado del finde */
   --thead-bg:#2f333a;   --thead-fg:#e6c096;   /* cabecera de días: oscura */
+  --persona-col:#fff;                        /* columna de nombres */
   --rojo:#c9453f;    --amarillo:#c58c14;  --naranja:#c4691a;  --verde:#3a7d44;
   --rojo-bg:#fbeceb; --amarillo-bg:#fdf6e6; --naranja-bg:#fdf0e4;
   --fila-mia:#fbf6f0;
@@ -46,14 +47,18 @@ html[data-theme="light"]{
    sobre negro lo que destaca es aclarar, no oscurecer. */
 html[data-theme="dark"]{
   --bg:#101113;      --app-bg:#101113;
-  --surface:#1c1e23; --surface2:#262a30;
+  --surface:#212429; --surface2:#2b2f36;
   --text:#f3f4f2;    --text-dim:#a7adb4;  --ink:#f3f4f2;
-  --border:#353941;  --border2:#474c56;
+  --border:#3b4048;  --border2:#4c525c;
   --accent:#d6a06b;  --accent-deep:#b8895b;  --accent-soft:#241d15;
   --shadow:0 24px 60px -24px rgba(0,0,0,.7);
-  --finde:#262a31;   --festivo:#4d3b23;   --celda:#1c1e23;
+  --finde:#2e333b;   --festivo:#554023;   --celda:#212429;
   --finde-borde:rgba(214,160,107,.40);
+  /* Tres niveles, como en una hoja de cálculo: la cabecera de días es lo más
+     oscuro, la columna de nombres un escalón por encima, y las celdas del
+     cuerpo lo más claro. Así la tabla se lee como un bloque y no como fondo. */
   --thead-bg:#14161a;   --thead-fg:#e2b27c;
+  --persona-col:#1a1d22;
   --rojo:#e2685f;    --amarillo:#e0ab3c;  --naranja:#dd8033;  --verde:#63b06e;
   --rojo-bg:#3a2320; --amarillo-bg:#352b18; --naranja-bg:#38281a;
   --fila-mia:#282318;
@@ -380,7 +385,7 @@ button{font-family:inherit;}
   padding:0 10px;
   min-width:140px;
   position:sticky;left:0;
-  background:var(--surface);
+  background:var(--persona-col);
   font-weight:600;
   white-space:nowrap;
 }
