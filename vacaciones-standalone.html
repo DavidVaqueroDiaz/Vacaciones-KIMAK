@@ -38,20 +38,25 @@ html[data-theme="light"]{
   --fila-mia:#fbf6f0;
 }
 
-/* ---- OSCURO ---- */
+/* ---- OSCURO ----
+   El fondo de la página se queda en el negro de la portada, pero todo lo que
+   va encima (tablas, tarjetas, minicalendarios) se levanta unos tonos: si no,
+   la rejilla del calendario se funde con el fondo y no se lee.
+   El finde va MÁS CLARO que la celda, al revés que en el tema claro, porque
+   sobre negro lo que destaca es aclarar, no oscurecer. */
 html[data-theme="dark"]{
   --bg:#101113;      --app-bg:#101113;
-  --surface:#17181b; --surface2:#1d1f23;
-  --text:#f3f4f2;    --text-dim:#9aa0a4;  --ink:#f3f4f2;
-  --border:#2a2c30;  --border2:#35383d;
+  --surface:#1c1e23; --surface2:#262a30;
+  --text:#f3f4f2;    --text-dim:#a7adb4;  --ink:#f3f4f2;
+  --border:#353941;  --border2:#474c56;
   --accent:#d6a06b;  --accent-deep:#b8895b;  --accent-soft:#241d15;
   --shadow:0 24px 60px -24px rgba(0,0,0,.7);
-  --finde:#191b1f;   --festivo:#3d3122;   --celda:#17181b;
-  --finde-borde:rgba(214,160,107,.34);
-  --thead-bg:#0b0c0e;   --thead-fg:#d6a06b;
+  --finde:#262a31;   --festivo:#4d3b23;   --celda:#1c1e23;
+  --finde-borde:rgba(214,160,107,.40);
+  --thead-bg:#14161a;   --thead-fg:#e2b27c;
   --rojo:#e2685f;    --amarillo:#e0ab3c;  --naranja:#dd8033;  --verde:#63b06e;
-  --rojo-bg:#2a1a19; --amarillo-bg:#282013; --naranja-bg:#2a1e14;
-  --fila-mia:#1c1a17;
+  --rojo-bg:#3a2320; --amarillo-bg:#352b18; --naranja-bg:#38281a;
+  --fila-mia:#282318;
 }
 
 *{box-sizing:border-box;}
@@ -521,9 +526,18 @@ button{font-family:inherit;}
 .mini-tabla td.dia-h .d{background:var(--amarillo);color:#15171a;font-weight:700;}
 .mini-tabla td.tarde .d{background:var(--surface2);color:var(--text-dim);box-shadow:inset 0 0 0 1px var(--border2);}
 .mini-tabla td.hoy .d{outline:2px solid var(--rojo);outline-offset:1px;font-weight:700;}
+/* En oscuro los minicalendarios necesitan algo más de ayuda: la tarjeta se
+   separa del fondo y el finde se marca con un bloque, como arriba en la tabla,
+   en vez de solo apagar el número. En claro todo esto se queda como estaba. */
+html[data-theme="dark"] .mini-mes{background:var(--surface2);border-color:var(--border2);}
+html[data-theme="dark"] .mini-tabla th{color:var(--accent-deep);}
+html[data-theme="dark"] .mini-tabla td.finde .d{background:var(--finde);opacity:.85;}
+html[data-theme="dark"] .mini-tabla td.tarde .d{background:#3a3f48;color:#dfe3e9;}
+
 .anio-nota{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
 .anio-nota .chip-hoy{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--rojo);}
 .anio-nota .chip-tarde{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);}
+html[data-theme="dark"] .anio-nota .chip-tarde{background:#3a3f48;}   /* que la leyenda case con el día */
 
 /* ----- Selector de departamento ----- */
 .dep-box{display:flex;align-items:center;gap:8px;}

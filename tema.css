@@ -29,20 +29,25 @@ html[data-theme="light"]{
   --fila-mia:#fbf6f0;
 }
 
-/* ---- OSCURO ---- */
+/* ---- OSCURO ----
+   El fondo de la página se queda en el negro de la portada, pero todo lo que
+   va encima (tablas, tarjetas, minicalendarios) se levanta unos tonos: si no,
+   la rejilla del calendario se funde con el fondo y no se lee.
+   El finde va MÁS CLARO que la celda, al revés que en el tema claro, porque
+   sobre negro lo que destaca es aclarar, no oscurecer. */
 html[data-theme="dark"]{
   --bg:#101113;      --app-bg:#101113;
-  --surface:#17181b; --surface2:#1d1f23;
-  --text:#f3f4f2;    --text-dim:#9aa0a4;  --ink:#f3f4f2;
-  --border:#2a2c30;  --border2:#35383d;
+  --surface:#1c1e23; --surface2:#262a30;
+  --text:#f3f4f2;    --text-dim:#a7adb4;  --ink:#f3f4f2;
+  --border:#353941;  --border2:#474c56;
   --accent:#d6a06b;  --accent-deep:#b8895b;  --accent-soft:#241d15;
   --shadow:0 24px 60px -24px rgba(0,0,0,.7);
-  --finde:#191b1f;   --festivo:#3d3122;   --celda:#17181b;
-  --finde-borde:rgba(214,160,107,.34);
-  --thead-bg:#0b0c0e;   --thead-fg:#d6a06b;
+  --finde:#262a31;   --festivo:#4d3b23;   --celda:#1c1e23;
+  --finde-borde:rgba(214,160,107,.40);
+  --thead-bg:#14161a;   --thead-fg:#e2b27c;
   --rojo:#e2685f;    --amarillo:#e0ab3c;  --naranja:#dd8033;  --verde:#63b06e;
-  --rojo-bg:#2a1a19; --amarillo-bg:#282013; --naranja-bg:#2a1e14;
-  --fila-mia:#1c1a17;
+  --rojo-bg:#3a2320; --amarillo-bg:#352b18; --naranja-bg:#38281a;
+  --fila-mia:#282318;
 }
 
 *{box-sizing:border-box;}
