@@ -15,19 +15,21 @@
          contra él igual que en la landing.
    --app-bg es el fondo del calendario: el gris claro de siempre. */
 html[data-theme="light"]{
-  --bg:#fff;         --app-bg:#f4f6fa;
-  --surface:#fff;    --surface2:#f0f2f6;
-  --text:#1f2733;    --text-dim:#6b7177;  --ink:#15171a;
-  --border:#dfe3ea;  --border2:#cdd3dd;
+  --bg:#fff;         --app-bg:#e8e9eb;
+  --surface:#f8f8f9; --surface2:#edeef1;
+  --text:#1f2733;    --text-dim:#676c74;  --ink:#15171a;
+  --border:#d6d8dd;  --border2:#c1c5cc;
   --accent:#b8895b;  --accent-deep:#8a5e36;  --accent-soft:#f4ece2;
   --shadow:0 14px 34px -18px rgba(20,22,26,.30);
-  --finde:#e7eaef;   --festivo:#eedcc0;   --celda:#fff;
+  --finde:#dee0e5;   --festivo:#eedcc0;   --celda:#f8f8f9;
   --finde-borde:rgba(184,137,91,.45);        /* marco fino dorado del finde */
   --thead-bg:#2f333a;   --thead-fg:#e6c096;   /* cabecera de días: oscura */
-  --persona-col:#fff;                        /* columna de nombres */
+  --persona-col:#f1f2f4;                     /* columna de nombres */
   --rojo:#c9453f;    --amarillo:#c58c14;  --naranja:#c4691a;  --verde:#3a7d44;
-  --rojo-bg:#fbeceb; --amarillo-bg:#fdf6e6; --naranja-bg:#fdf0e4;
-  --fila-mia:#fbf6f0;
+  /* Un punto más saturados que antes: sobre el gris del fondo, los tonos casi
+     blancos de antes se quedaban en nada y el semáforo perdía fuerza. */
+  --rojo-bg:#f8e2e0; --amarillo-bg:#f9efd8; --naranja-bg:#f9e7d5;
+  --fila-mia:#f6efe5;
 }
 
 /* ---- OSCURO ----
