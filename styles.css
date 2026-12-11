@@ -29,6 +29,7 @@ body{
 /* Flechas de año, pegadas al título */
 .anio-nav{display:inline-flex;align-items:center;gap:6px;}
 .anio-nav #hdrYear{min-width:52px;text-align:center;}
+.anio-head .anio-nav .anio-txt{min-width:48px;text-align:center;font-weight:700;color:var(--accent);}
 .resumen-titulo{margin:0 0 12px;color:var(--accent);font-size:16px;}
 .mode-badge{
   font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700;

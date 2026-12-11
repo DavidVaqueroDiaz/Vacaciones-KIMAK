@@ -271,7 +271,7 @@ async function recargar(){
   state.festivosSet = new Set(state.festivos.map(f=>f.fecha));
   state.marcas = new Map();
   (data.marcas||[]).forEach(m => state.marcas.set(key(m.persona_id, m.fecha), String(m.valor)));
-  document.getElementById("hdrYear").textContent = anioVista;
+  document.querySelectorAll(".anio-txt").forEach(e => e.textContent = anioVista);
   pintarSelectorDep();
   renderTodo();
 }
@@ -320,8 +320,10 @@ function renderTodo(){
 
 // Repinta todo lo que depende del año: la cabecera, el calendario del mes,
 // las horas por semana, la vista anual y, si está abierto, el resumen.
+// Hay dos juegos de flechas (arriba y en la vista anual) y los dos marcan el
+// mismo año, así que se actualizan todos los rótulos a la vez.
 function pintarAnio(){
-  document.getElementById("hdrYear").textContent = anioVista;
+  document.querySelectorAll(".anio-txt").forEach(e => e.textContent = anioVista);
   renderTodo();
 }
 
@@ -1022,8 +1024,8 @@ function initEventos(){
 
   // flechas de año: mueven el calendario, el resumen y la vista anual a la vez
   const cambiarAnio = d => { anioVista += d; pintarAnio(); };
-  document.getElementById("btnAnioPrev").onclick = () => cambiarAnio(-1);
-  document.getElementById("btnAnioNext").onclick = () => cambiarAnio(+1);
+  document.querySelectorAll(".btn-anio-prev").forEach(b => b.onclick = () => cambiarAnio(-1));
+  document.querySelectorAll(".btn-anio-next").forEach(b => b.onclick = () => cambiarAnio(+1));
   document.getElementById("anioPersona").onchange = renderAnio;
   window.addEventListener("resize", moverIndicador);
 

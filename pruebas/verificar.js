@@ -86,6 +86,9 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   ok(anio() === String(HOY), "Abre por el año en curso (" + anio() + ")");
   ok(doc.getElementById("btnAnioPrev") && doc.getElementById("btnAnioNext"),
      "Hay flechas de año junto al título");
+  ok(doc.querySelectorAll(".anio-head .btn-anio-prev").length === 1 &&
+     doc.querySelectorAll(".anio-head .btn-anio-next").length === 1,
+     "Y otras en la vista anual, que es donde más falta hacen");
 
   doc.getElementById("btnAnioNext").click();
   ok(anio() === String(HOY+1), "▶ pasa al año siguiente (" + anio() + ")");
@@ -98,6 +101,13 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   doc.getElementById("btnHoy").click();
   ok(anio() === String(HOY), "«Hoy» devuelve al año en curso, no solo al mes");
   ok(mes().endsWith(String(HOY)), "Y al mes de hoy: " + mes());
+
+  // los dos juegos de flechas marcan el mismo año
+  const rotulos = () => [...doc.querySelectorAll(".anio-txt")].map(e=>e.textContent);
+  doc.querySelector(".anio-head .btn-anio-next").click();
+  ok(rotulos().length === 2 && rotulos().every(t => t === String(HOY+1)),
+     "Las flechas de la vista anual mueven el mismo año, y los dos rótulos van a la par (" + rotulos().join(" / ") + ")");
+  doc.getElementById("btnHoy").click();
 
   console.log("\n[2] El calendario es el del año que se está viendo");
   // 2028 empieza en sábado y 2026 en jueves: si cambia el año, cambia la rejilla
