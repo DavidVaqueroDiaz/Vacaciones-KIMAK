@@ -18,6 +18,10 @@ const state = {
 };
 let mesActual  = 0;   // mes que muestra el calendario
 let mesSemanas = 0;   // mes que muestran las tarjetas de horas por semana
+// Año que se está viendo. No se guarda en la base de datos: es lo que mira
+// cada uno con las flechas, igual que el mes. En "Ajustes" se pone el año de
+// referencia, que es por el que abre la aplicación.
+let anioVista  = new Date().getFullYear();
 
 // ---------- seguridad: nunca insertar texto de la BD sin escapar ----------
 // Evita que alguien pueda inyectar HTML o JavaScript a través de un nombre,
@@ -248,9 +252,11 @@ async function arrancarApp(){
   if (!arrancada){
     arrancada = true;
     Store.subscribe(() => recargar());
-    // Al entrar se abre por el mes en curso (el año lo sabemos tras recargar)
+    // Al entrar se abre por el año y el mes en curso. El año de referencia de
+    // "Ajustes" hace de suelo, para poder dejar preparado el año siguiente.
     const hoy = new Date();
-    mesActual = mesSemanas = (hoy.getFullYear() === state.ajustes.year) ? hoy.getMonth() : 0;
+    anioVista = Math.max(+state.ajustes.year || hoy.getFullYear(), hoy.getFullYear());
+    mesActual = mesSemanas = (hoy.getFullYear() === anioVista) ? hoy.getMonth() : 0;
     renderCalendario();
   }
 }
@@ -265,7 +271,7 @@ async function recargar(){
   state.festivosSet = new Set(state.festivos.map(f=>f.fecha));
   state.marcas = new Map();
   (data.marcas||[]).forEach(m => state.marcas.set(key(m.persona_id, m.fecha), String(m.valor)));
-  document.getElementById("hdrYear").textContent = state.ajustes.year;
+  document.getElementById("hdrYear").textContent = anioVista;
   pintarSelectorDep();
   renderTodo();
 }
@@ -312,11 +318,18 @@ function renderTodo(){
   if (document.querySelector(".tab.active")?.dataset.tab === "resumen") renderResumen();
 }
 
+// Repinta todo lo que depende del año: la cabecera, el calendario del mes,
+// las horas por semana, la vista anual y, si está abierto, el resumen.
+function pintarAnio(){
+  document.getElementById("hdrYear").textContent = anioVista;
+  renderTodo();
+}
+
 // ============================================================
 //  CALENDARIO
 // ============================================================
 function renderCalendario(){
-  const y = state.ajustes.year, m = mesActual, nd = diasDelMes(y,m);
+  const y = anioVista, m = mesActual, nd = diasDelMes(y,m);
   document.getElementById("mesActual").textContent = `${MESES[m]} ${y}`;
   const maxFuera = maxFueraDep();
   const personas = personasDep();
@@ -385,7 +398,7 @@ function renderHorasSemana(){
   const cont = document.getElementById("horasSemana");
   if (!cont) return;
   if (!personasDep().length){ cont.innerHTML = ""; return; }
-  const y = state.ajustes.year, m = mesSemanas;
+  const y = anioVista, m = mesSemanas;
   const semanas = semanasDelMes(y, m);
 
   let html = `<div class='hs-head'>
@@ -430,7 +443,7 @@ function renderAnio(){
   const p = modoTodos ? null : personaById(pid);
   const cont = document.getElementById("anioGrid");
   if (!modoTodos && !p){ cont.innerHTML = ""; return; }
-  const y = state.ajustes.year;
+  const y = anioVista;
   const hoyStr = fmt(new Date());
   let html = "";
   for (let m=0; m<12; m++){
@@ -505,6 +518,9 @@ function renderResumen(){
   state.marcas.forEach((v,k) => {
     const [pid,fecha] = k.split("|"); const id = +pid;
     if (!acc[id]) return;
+    // Cada año cuenta por separado: los días y la bolsa de horas son anuales,
+    // así que el resumen solo suma las marcas del año que se está viendo.
+    if (+fecha.slice(0,4) !== anioVista) return;
     const m = +fecha.slice(5,7) - 1;
     if (v === "X"){ acc[id].mes[m]+=1; acc[id].dias+=1; }
     else if (v === "M"){ acc[id].mes[m]+=0.5; acc[id].dias+=0.5; }
@@ -524,6 +540,8 @@ function renderResumen(){
   });
   html += "</tbody>";
   document.getElementById("tablaResumen").innerHTML = html;
+  const tit = document.getElementById("resumenTitulo");
+  if (tit) tit.textContent = "Resumen de " + anioVista;
 
   let tDias=0,tHoras=0,activos=0; const cargaMes=Array(12).fill(0);
   personas.forEach(p => { const a=acc[p.id]; tDias+=a.dias; tHoras+=a.horas; if(a.dias||a.horas) activos++; a.mes.forEach((x,i)=>cargaMes[i]+=x); });
@@ -741,6 +759,11 @@ const AYUDA_TODOS = [
    ["Entras con tu <b>email</b> y tu <b>contraseña</b>. La primera vez te la damos nosotros.",
     "Cámbiala cuanto antes con el botón <b>«Cambiar contraseña»</b> de arriba a la derecha. Mínimo 6 caracteres.",
     "Si se te olvida, pídesela al administrador: él puede restablecerla."]],
+  ["Moverte por el calendario",
+   ["Las flechas de <b>◀ ▶</b> que hay al lado del mes cambian de mes, y las que hay <b>junto al año</b>, arriba del todo, cambian de año.",
+    "El botón <b>«Hoy»</b> te devuelve al mes y al año de hoy desde donde estés.",
+    "Cada año va por su cuenta: los días y las horas que te quedan se cuentan <b>solo del año que estás viendo</b>, no se mezclan ni se arrastran de un año al siguiente.",
+    "Puedes pedir días del año que viene sin más: te pones en ese año y marcas. Eso sí, los <b>festivos</b> de cada año hay que darlos de alta, y eso lo hace el administrador."]],
   ["Pedir vacaciones u horas",
    ["Botón <b>«+ Pedir vacaciones / horas»</b>, o <b>doble clic</b> en un día del calendario (también en los calendarios pequeños de la vista anual).",
     "<b>Día(s) entero(s)</b>: marca de golpe todo un rango de fechas. Se salta findes y festivos.",
@@ -778,14 +801,16 @@ const AYUDA_TODOS = [
 
 const AYUDA_ADMIN = [
   ["Parámetros generales",
-   ["En <b>Ajustes</b> puedes cambiar el <b>año</b>, las <b>horas por día completo</b> y el <b>máximo de personas fuera a la vez</b>.",
-    "Ese máximo es <b>propio de cada departamento</b>: cambia el selector de arriba y ajusta el de cada uno por separado."]],
+   ["En <b>Ajustes</b> puedes cambiar el <b>año de referencia</b> (el año por el que abre la aplicación), las <b>horas por día completo</b> y el <b>máximo de personas fuera a la vez</b>.",
+    "Ese máximo es <b>propio de cada departamento</b>: cambia el selector de arriba y ajusta el de cada uno por separado.",
+    "El año de referencia no limita nada: con las flechas de año cualquiera puede ir al que quiera."]],
   ["Compañeros",
    ["Puedes editar <b>la fila de cualquiera</b>, no solo la tuya, y además el email, el turno, el departamento y las fechas de alta y baja.",
     "El <b>turno</b> marca las semanas de tarde en la vista anual: <code>ciclo1</code>, <code>ciclo2</code> y <code>ciclo3</code> rotan cada tres semanas; <code>par</code> e <code>impar</code> alternan; <code>mañana</code>, <code>tarde</code> y <code>partido</code> son fijos y salen como etiqueta junto al nombre.",
     "La <b>fecha de baja</b> es mejor que borrar a alguien: deja de contar a partir de ese día pero se conserva su histórico."]],
   ["Festivos",
-   ["Se añaden y se quitan desde <b>Ajustes</b>. Un festivo no gasta vacaciones y no cuenta horas."]],
+   ["Se añaden y se quitan desde <b>Ajustes</b>. Un festivo no gasta vacaciones y no cuenta horas.",
+    "Van por fecha completa, así que <b>hay que dar de alta los de cada año</b>. Si al cambiar al año siguiente ves que faltan, es esto."]],
   ["Crear cuentas",
    ["Pestaña <b>Usuarios</b>: pon el email, genera una contraseña y comparte los dos datos con esa persona.",
     "Después, en <b>Ajustes</b>, escribe ese mismo email en la fila del compañero: es lo que une la cuenta con su fila del calendario.",
@@ -858,7 +883,7 @@ function abrirModal(pidPre, fechaPre){
 
   if (pidPre && lista.some(p=>p.id===pidPre)) mPersona.value = pidPre;
   else if (mp && lista.some(p=>p.id===mp.id)) mPersona.value = mp.id;
-  mDesde.value = fechaPre || ymd(state.ajustes.year, mesActual, 1);
+  mDesde.value = fechaPre || ymd(anioVista, mesActual, 1);
   mHasta.value = ""; mHoras.value = "";
   document.querySelector("input[name=tipo][value=X]").checked = true;
   horasBox.style.display = "none";
@@ -902,8 +927,10 @@ async function guardar(){
     fechas.push(f);
   }
   if (!fechas.length){ modalMsg.textContent = "El rango solo contiene findes/festivos."; return; }
-  const conflicto = fechas.find(f => contarFuera(f,pid)+1 > state.ajustes.max_fuera);
-  if (conflicto && !confirm(`El ${conflicto} ya hay ${state.ajustes.max_fuera} persona(s) fuera (máximo).\n\n¿Guardar igualmente?`)) return;
+  // El máximo es el del departamento que se está viendo, no el general
+  const maxF = maxFueraDep();
+  const conflicto = fechas.find(f => contarFuera(f,pid)+1 > maxF);
+  if (conflicto && !confirm(`El ${conflicto} ya hay ${maxF} persona(s) fuera (máximo).\n\n¿Guardar igualmente?`)) return;
   for (const f of fechas) await Store.setMarca(pid, f, "X");
   await log("marca", `${p.nombre}: ${fechas.length} día(s) (${fechas[0]} a ${fechas[fechas.length-1]})`);
   finalizar(`${fechas.length} día(s) guardado(s)`);
@@ -985,7 +1012,18 @@ function initEventos(){
   const irAlMes = m => { mesActual = m; mesSemanas = m; renderCalendario(); };
   document.getElementById("btnPrev").onclick = () => irAlMes((mesActual+11)%12);
   document.getElementById("btnNext").onclick = () => irAlMes((mesActual+1)%12);
-  document.getElementById("btnHoy").onclick = () => { const h=new Date(); irAlMes((h.getFullYear()===state.ajustes.year)?h.getMonth():0); };
+  // "Hoy" vuelve al día de hoy de verdad: año y mes
+  document.getElementById("btnHoy").onclick = () => {
+    const h = new Date();
+    anioVista = h.getFullYear();
+    mesActual = mesSemanas = h.getMonth();
+    pintarAnio();
+  };
+
+  // flechas de año: mueven el calendario, el resumen y la vista anual a la vez
+  const cambiarAnio = d => { anioVista += d; pintarAnio(); };
+  document.getElementById("btnAnioPrev").onclick = () => cambiarAnio(-1);
+  document.getElementById("btnAnioNext").onclick = () => cambiarAnio(+1);
   document.getElementById("anioPersona").onchange = renderAnio;
   window.addEventListener("resize", moverIndicador);
 

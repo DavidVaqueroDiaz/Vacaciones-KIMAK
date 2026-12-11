@@ -1,0 +1,11 @@
+{
+  "name": "vacaciones-kimak-pruebas",
+  "private": true,
+  "description": "Pruebas automáticas de la aplicación de vacaciones",
+  "scripts": {
+    "test": "node verificar.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
