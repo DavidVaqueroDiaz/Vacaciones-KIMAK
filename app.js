@@ -22,6 +22,10 @@ let mesSemanas = 0;   // mes que muestran las tarjetas de horas por semana
 // cada uno con las flechas, igual que el mes. En "Ajustes" se pone el año de
 // referencia, que es por el que abre la aplicación.
 let anioVista  = new Date().getFullYear();
+// Las tarjetas de horas por semana tienen mes y año propios: siguen al
+// calendario cuando éste se mueve, pero con sus flechas se pueden adelantar
+// por libre, y también cruzan de diciembre a enero.
+let anioSemanas = anioVista;
 
 // ---------- seguridad: nunca insertar texto de la BD sin escapar ----------
 // Evita que alguien pueda inyectar HTML o JavaScript a través de un nombre,
@@ -256,6 +260,7 @@ async function arrancarApp(){
     // "Ajustes" hace de suelo, para poder dejar preparado el año siguiente.
     const hoy = new Date();
     anioVista = Math.max(+state.ajustes.year || hoy.getFullYear(), hoy.getFullYear());
+    anioSemanas = anioVista;
     mesActual = mesSemanas = (hoy.getFullYear() === anioVista) ? hoy.getMonth() : 0;
     renderCalendario();
   }
@@ -400,7 +405,7 @@ function renderHorasSemana(){
   const cont = document.getElementById("horasSemana");
   if (!cont) return;
   if (!personasDep().length){ cont.innerHTML = ""; return; }
-  const y = anioVista, m = mesSemanas;
+  const y = anioSemanas, m = mesSemanas;
   const semanas = semanasDelMes(y, m);
 
   let html = `<div class='hs-head'>
@@ -422,8 +427,15 @@ function renderHorasSemana(){
   });
   html += "</div>";
   cont.innerHTML = html;
-  cont.querySelector("#hsPrev").onclick = () => { mesSemanas = (mesSemanas+11)%12; renderHorasSemana(); };
-  cont.querySelector("#hsNext").onclick = () => { mesSemanas = (mesSemanas+1)%12;  renderHorasSemana(); };
+  // Estas flechas también cruzan de año, pero solo mueven este bloque
+  const moverSemanas = d => {
+    const total = mesSemanas + d;
+    anioSemanas += Math.floor(total/12);
+    mesSemanas = ((total % 12) + 12) % 12;
+    renderHorasSemana();
+  };
+  cont.querySelector("#hsPrev").onclick = () => moverSemanas(-1);
+  cont.querySelector("#hsNext").onclick = () => moverSemanas(+1);
 }
 
 // ============================================================
@@ -1011,19 +1023,27 @@ function initEventos(){
 
   // navegación mes (las tarjetas de horas siguen al calendario, pero luego
   // se pueden mover por su cuenta con sus propias flechas)
-  const irAlMes = m => { mesActual = m; mesSemanas = m; renderCalendario(); };
-  document.getElementById("btnPrev").onclick = () => irAlMes((mesActual+11)%12);
-  document.getElementById("btnNext").onclick = () => irAlMes((mesActual+1)%12);
+  // Navegación por meses. Al pasar de diciembre salta a enero del año
+  // siguiente, y al retroceder desde enero, a diciembre del anterior.
+  function moverMes(d){
+    const total = mesActual + d;
+    anioVista += Math.floor(total/12);
+    mesActual = mesSemanas = ((total % 12) + 12) % 12;
+    anioSemanas = anioVista;
+    pintarAnio();
+  }
+  document.getElementById("btnPrev").onclick = () => moverMes(-1);
+  document.getElementById("btnNext").onclick = () => moverMes(+1);
   // "Hoy" vuelve al día de hoy de verdad: año y mes
   document.getElementById("btnHoy").onclick = () => {
     const h = new Date();
-    anioVista = h.getFullYear();
+    anioVista = anioSemanas = h.getFullYear();
     mesActual = mesSemanas = h.getMonth();
     pintarAnio();
   };
 
   // flechas de año: mueven el calendario, el resumen y la vista anual a la vez
-  const cambiarAnio = d => { anioVista += d; pintarAnio(); };
+  const cambiarAnio = d => { anioVista += d; anioSemanas = anioVista; pintarAnio(); };
   document.querySelectorAll(".btn-anio-prev").forEach(b => b.onclick = () => cambiarAnio(-1));
   document.querySelectorAll(".btn-anio-next").forEach(b => b.onclick = () => cambiarAnio(+1));
   document.getElementById("anioPersona").onchange = renderAnio;

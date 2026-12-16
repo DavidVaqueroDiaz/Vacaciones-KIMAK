@@ -114,13 +114,37 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   const cabecera = () => [...doc.querySelectorAll("#tablaCal thead th")].slice(1,4).map(t=>t.textContent).join("|");
   doc.getElementById("btnHoy").click();
   while (doc.getElementById("hdrYear").textContent !== "2026") doc.getElementById("btnAnioPrev").click();
-  const ene2026 = (doc.getElementById("btnPrev").click(), null);          // nos deja en diciembre
-  while (!mes().startsWith("Enero")) doc.getElementById("btnNext").click();
+  // hacia atrás, que ir hacia delante desde diciembre ya cambia de año
+  while (!mes().startsWith("Enero")) doc.getElementById("btnPrev").click();
   const c2026 = cabecera();
   doc.getElementById("btnAnioNext").click(); doc.getElementById("btnAnioNext").click();
   const c2028 = cabecera();
   ok(mes() === "Enero 2028", "Al cambiar de año se mantiene el mes: " + mes());
   ok(c2026 !== c2028, "Los días de la semana se recalculan por año (" + c2026 + " vs " + c2028 + ")");
+
+  console.log("\n[2b] Las flechas de mes cruzan el cambio de año");
+  // de diciembre a enero del siguiente, y de enero hacia atrás a diciembre
+  while (doc.getElementById("hdrYear").textContent !== "2026") doc.getElementById("btnAnioPrev").click();
+  while (!mes().startsWith("Diciembre")) doc.getElementById("btnNext").click();
+  ok(mes() === "Diciembre 2026", "Partimos de " + mes());
+  doc.getElementById("btnNext").click();
+  ok(mes() === "Enero 2027", "▶ desde diciembre pasa a enero del año siguiente: " + mes());
+  ok(anio() === "2027", "Y el año de arriba se entera (" + anio() + ")");
+  doc.getElementById("btnPrev").click();
+  ok(mes() === "Diciembre 2026" && anio() === "2026", "◀ desde enero vuelve a diciembre del anterior: " + mes());
+  // y el bloque de horas por semana, que tiene mes propio, también
+  const mesHS = () => doc.querySelector("#horasSemana .hs-mes").textContent;
+  ok(mesHS() === "Diciembre 2026", "Las tarjetas de horas acompañan: " + mesHS());
+  doc.getElementById("hsNext").click();
+  ok(mesHS() === "Enero 2027", "Sus flechas también cruzan de año: " + mesHS());
+  ok(mes() === "Diciembre 2026", "Sin arrastrar al calendario de arriba: " + mes());
+  // doce meses seguidos hacia atrás tienen que dejar el año justo uno antes
+  doc.getElementById("btnHoy").click();
+  const mes0 = mes();
+  for (let i=0; i<12; i++) doc.getElementById("btnPrev").click();
+  ok(anio() === String(HOY-1), "Doce meses atrás = un año justo (" + anio() + ")");
+  for (let i=0; i<12; i++) doc.getElementById("btnNext").click();
+  ok(mes() === mes0 && anio() === String(HOY), "Y doce hacia delante devuelven al punto de partida: " + mes());
 
   console.log("\n[3] Las vacaciones se guardan y se ven en su año");
   DB.marcas.length = 0;
@@ -128,12 +152,18 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   DB.marcas.push({persona_id:1, fecha:"2027-03-10", valor:"X"});
   DB.marcas.push({persona_id:1, fecha:"2027-03-11", valor:"X"});
   w = await entrar("ana@ejemplo.com"); doc = w.document;
-  const irAlAnio = a => { while (doc.getElementById("hdrYear").textContent !== String(a))
+  const irAlAnio = a => { let g=0; while (doc.getElementById("hdrYear").textContent !== String(a) && g++ < 40)
     doc.getElementById(+doc.getElementById("hdrYear").textContent < a ? "btnAnioNext" : "btnAnioPrev").click(); };
+  // Primero el mes (las flechas de mes pueden cambiar el año) y luego el año,
+  // que las suyas respetan el mes.
+  const irA = (a, nombreMes) => {
+    let g = 0;
+    while (!mes().startsWith(nombreMes) && g++ < 24) doc.getElementById("btnNext").click();
+    irAlAnio(a);
+  };
   const marcada = f => !!doc.querySelector(`#tablaCal td[data-fecha="${f}"]`)?.textContent.trim();
 
-  irAlAnio(2026);
-  while (!doc.getElementById("mesActual").textContent.startsWith("Marzo")) doc.getElementById("btnNext").click();
+  irA(2026, "Marzo");
   ok(marcada("2026-03-10") && !marcada("2026-03-11"), "En 2026 se ve su día de 2026 y solo ese");
   irAlAnio(2027);
   ok(marcada("2027-03-10") && marcada("2027-03-11"), "En 2027 se ven los dos días de 2027");
@@ -160,12 +190,10 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   ok(/Resumen de 2027/.test(doc.getElementById("resumenTitulo").textContent), "El título cambia de año");
 
   console.log("\n[5] Festivos y vista anual por año");
-  irAlAnio(2026);
-  while (!doc.getElementById("mesActual").textContent.startsWith("Diciembre")) doc.getElementById("btnNext").click();
+  irA(2026, "Diciembre");
   const esFest = f => doc.querySelector(`#tablaCal td[data-fecha="${f}"]`)?.className.includes("festivo");
   ok(esFest("2026-12-25"), "Navidad de 2026 sale como festivo");
-  irAlAnio(2027);
-  while (!doc.getElementById("mesActual").textContent.startsWith("Diciembre")) doc.getElementById("btnNext").click();
+  irA(2027, "Diciembre");
   ok(!esFest("2027-12-25"), "La de 2027 no, porque aún no está dada de alta");
   ok(doc.querySelectorAll("#anioGrid .mini-mes").length === 12, "La vista anual sigue teniendo 12 meses");
   const hayDias2027 = [...doc.querySelectorAll("#anioGrid td[data-fecha]")].some(td => td.dataset.fecha.startsWith("2027-"));
