@@ -199,8 +199,25 @@ const ok = (c,m) => { console.log((c?"  ✔ ":"  ❌ ")+m); if(!c) fallos++; };
   const hayDias2027 = [...doc.querySelectorAll("#anioGrid td[data-fecha]")].some(td => td.dataset.fecha.startsWith("2027-"));
   ok(hayDias2027, "Y sus días son del año que se está viendo");
 
+  console.log("\n[5b] La lista de festivos de Ajustes es la del año que se ve");
+  // en la base de datos de prueba hay dos de 2026 y uno de 2027
+  const filasF = () => [...doc.querySelectorAll("#tablaFestivos tbody tr")]
+    .map(tr => tr.dataset.fecha).filter(Boolean);
+  irAlAnio(2026);
+  doc.querySelector('.tab[data-tab="ajustes"]').click();
+  ok(filasF().length === 2 && filasF().every(f => f.startsWith("2026-")),
+     "En 2026 solo salen los de 2026 (" + filasF().join(", ") + ")");
+  ok(doc.getElementById("tituloFestivos").textContent === "2026", "Y el título dice el año");
+  doc.querySelector(".btn-anio-next").click();
+  ok(filasF().length === 1 && filasF()[0] === "2027-01-01",
+     "Al cambiar de año la lista se actualiza sola (" + filasF().join(", ") + ")");
+  ok(doc.getElementById("tituloFestivos").textContent === "2027", "Y el título también");
+  doc.querySelector(".btn-anio-next").click();
+  ok(filasF().length === 0 && /No hay ningún festivo/.test(doc.getElementById("tablaFestivos").textContent),
+     "En un año sin festivos lo dice, en vez de dejar la tabla vacía");
+  doc.querySelector('.tab[data-tab="calendario"]').click();
+
   console.log("\n[6] Lo de siempre sigue funcionando");
-  w = await entrar("ana@ejemplo.com"); doc = w.document;
   ok(doc.getElementById("depBox").style.display === "flex", "La admin ve el selector de departamento");
   ok(w.maxFueraDep() === 2, "Máximo de Programación: 2");
   doc.getElementById("depSelector").value = "2";

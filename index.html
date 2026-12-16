@@ -7,9 +7,9 @@
        de Supabase, y solo permite conexiones a Supabase. Bloquea inyecciones. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src https://*.supabase.co wss://*.supabase.co; img-src 'self' data:; font-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'" />
   <title>Vacaciones · Grupo KIMAK</title>
-  <link rel="stylesheet" href="tema.css?v=23" />
-  <link rel="stylesheet" href="landing.css?v=23" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="tema.css?v=24" />
+  <link rel="stylesheet" href="landing.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
 
@@ -231,7 +231,8 @@
       </div>
 
       <div class="ajustes-block" id="blockFestivos">
-        <h3>Festivos <span class="solo-admin">(solo administrador)</span></h3>
+        <h3>Festivos de <span id="tituloFestivos"></span> <span class="solo-admin">(solo administrador)</span></h3>
+        <p class="muted-note">Son los del año que estás viendo arriba. Con las flechas de año ves y das de alta los de otro.</p>
         <table id="tablaFestivos" class="cfg-table"></table>
         <div class="add-row" id="addFestivoRow">
           <input type="date" id="nfFecha" />
@@ -329,9 +330,9 @@
        Si este archivo no está, la portada usa IMG/madera3.png y, si tampoco,
        un tablón dibujado por código. Nunca se queda en blanco. -->
   <script src="IMG/madera3.js"></script>
-  <script src="landing.js?v=23"></script>
-  <script src="config.js?v=23"></script>
-  <script src="store.js?v=23"></script>
-  <script src="app.js?v=23"></script>
+  <script src="landing.js?v=24"></script>
+  <script src="config.js?v=24"></script>
+  <script src="store.js?v=24"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

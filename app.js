@@ -330,6 +330,8 @@ function renderTodo(){
 function pintarAnio(){
   document.querySelectorAll(".anio-txt").forEach(e => e.textContent = anioVista);
   renderTodo();
+  // la lista de festivos de Ajustes también es la del año que se está viendo
+  if (document.querySelector(".tab.active")?.dataset.tab === "ajustes") renderAjustes();
 }
 
 // ============================================================
@@ -626,13 +628,22 @@ function renderAjustes(){
   tp.querySelectorAll(".btn-save-p").forEach(b => b.onclick = e => guardarPersona(+e.target.closest("tr").dataset.id));
   tp.querySelectorAll(".btn-del-p").forEach(b => b.onclick = e => borrarPersona(+e.target.closest("tr").dataset.id));
 
-  // festivos (lista visible para todos; añadir/borrar solo admin)
+  // Festivos del año que se está viendo (lista visible para todos; añadir y
+  // borrar, solo el admin). Se filtran por año porque si no, cada año nuevo
+  // alarga la lista y acaban revueltos unos con otros.
+  const delAnio = state.festivos.filter(f => String(f.fecha).slice(0,4) === String(anioVista));
   let fh = "<thead><tr><th>Fecha</th><th>Nombre</th><th></th></tr></thead><tbody>";
-  state.festivos.forEach(f => {
+  if (!delAnio.length){
+    fh += `<tr><td colspan="3" class="muted-note" style="padding:10px">
+      No hay ningún festivo dado de alta en ${esc(String(anioVista))}.</td></tr>`;
+  }
+  delAnio.forEach(f => {
     fh += `<tr data-fecha="${esc(f.fecha)}"><td>${esc(f.fecha)}</td><td>${esc(f.nombre||"")}</td>
       <td>${isAdm ? `<button class="danger-btn sm btn-del-f">Borrar</button>` : ""}</td></tr>`;
   });
   fh += "</tbody>";
+  const tituloF = document.getElementById("tituloFestivos");
+  if (tituloF) tituloF.textContent = anioVista;
   const tf = document.getElementById("tablaFestivos");
   tf.innerHTML = fh;
   tf.querySelectorAll(".btn-del-f").forEach(b => b.onclick = e => borrarFestivo(e.target.closest("tr").dataset.fecha));
